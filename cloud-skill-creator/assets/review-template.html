@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-src data:;">
+  <title>Offline Skill Eval Review</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-alt: #f0f0ec;
+      --border: #deded8;
+      --text: #1b1b18;
+      --muted: #5c5c56;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --pass-bg: #dcfce7;
+      --pass-fg: #166534;
+      --fail-bg: #fee2e2;
+      --fail-fg: #991b1b;
+      --radius: 8px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --surface: #1e1e1c;
+        --surface-alt: #272724;
+        --border: #363632;
+        --text: #ededeb;
+        --muted: #a1a19a;
+        --accent: #60a5fa;
+        --accent-hover: #93c5fd;
+        --pass-bg: #14532d;
+        --pass-fg: #bbf7d0;
+        --fail-bg: #7f1d1d;
+        --fail-fg: #fecaca;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      font: inherit;
+      font-size: 0.875rem;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover { background: var(--surface-alt); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    main {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 20px 60px;
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: var(--surface-alt);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .file-block {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .file-header {
+      background: var(--surface-alt);
+      padding: 8px 12px;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .file-body { padding: 12px; }
+    .file-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .file-body iframe {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge.pass { background: var(--pass-bg); color: var(--pass-fg); }
+    .badge.fail { background: var(--fail-bg); color: var(--fail-fg); }
+    .grade-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .grade-row:last-child { border-bottom: none; }
+    .grade-evidence {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      resize: vertical;
+    }
+    details {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: var(--surface-alt);
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1 id="page-title">Offline Skill Eval Review</h1>
+      <p id="page-subtitle">Self-contained static review report — no server required</p>
+    </div>
+    <div class="controls">
+      <button id="tab-outputs" class="tab active" type="button">Outputs</button>
+      <button id="tab-benchmark" class="tab hidden" type="button">Benchmark</button>
+      <button id="btn-download" class="primary" type="button">Download feedback.json</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-outputs">
+      <div class="nav-bar">
+        <button id="btn-prev" type="button">Prev</button>
+        <div>
+          <strong id="run-label">Run 0 / 0</strong>
+          <span id="run-id-text" class="muted"></span>
+        </div>
+        <button id="btn-next" type="button">Next</button>
+      </div>
+
+      <div class="card">
+        <h2>Prompt</h2>
+        <pre id="prompt-box"></pre>
+      </div>
+
+      <div class="card">
+        <h2>Outputs</h2>
+        <div id="outputs-box"></div>
+      </div>
+
+      <div id="grades-card" class="card hidden">
+        <h2>Formal Grades</h2>
+        <div id="grades-box"></div>
+      </div>
+
+      <div id="prev-card" class="card hidden">
+        <h2>Previous Iteration</h2>
+        <div id="prev-box"></div>
+      </div>
+
+      <div class="card">
+        <h2>Feedback</h2>
+        <p class="muted">Leave empty if the output looks good. Notes auto-save in your browser while this page is open; click <strong>Download feedback.json</strong> when finished.</p>
+        <textarea id="feedback-input" placeholder="Specific issues, missing details, or desired adjustments..."></textarea>
+      </div>
+    </section>
+
+    <section id="view-benchmark" class="hidden">
+      <div class="card">
+        <h2>Benchmark Summary</h2>
+        <div id="benchmark-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <script id="embedded-data" type="application/json">/*__EMBEDDED_DATA__*/</script>
+  <script>
+    (function () {
+      const raw = document.getElementById("embedded-data").textContent;
+      const DATA = JSON.parse(raw);
+      const runs = DATA.runs || [];
+      const skillName = DATA.skill_name || "skill";
+      const storageKey = "cloud_skill_review::" + skillName;
+
+      document.title = skillName + " — Offline Eval Review";
+      document.getElementById("page-title").textContent = skillName + " — Offline Eval Review";
+      document.getElementById("page-subtitle").textContent =
+        runs.length + " test run(s) · static offline file (no server)";
+
+      let feedbackMap = {};
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) feedbackMap = JSON.parse(saved);
+      } catch (_) {}
+
+      let idx = 0;
+
+      function saveLocal() {
+        try { localStorage.setItem(storageKey, JSON.stringify(feedbackMap)); } catch (_) {}
+      }
+
+      function renderFile(file) {
+        const block = document.createElement("div");
+        block.className = "file-block";
+
+        const head = document.createElement("div");
+        head.className = "file-header";
+        const nameEl = document.createElement("span");
+        nameEl.textContent = file.name || "unnamed";
+        head.appendChild(nameEl);
+
+        if (file.data_uri) {
+          const link = document.createElement("a");
+          link.href = file.data_uri;
+          link.download = file.name || "artifact";
+          link.textContent = "Download";
+          head.appendChild(link);
+        }
+        block.appendChild(head);
+
+        const body = document.createElement("div");
+        body.className = "file-body";
+
+        if (file.type === "text") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content || "";
+          body.appendChild(pre);
+        } else if (file.type === "image" && file.data_uri) {
+          const img = document.createElement("img");
+          img.src = file.data_uri;
+          img.alt = file.name || "output image";
+          body.appendChild(img);
+        } else if (file.type === "pdf" && file.data_uri) {
+          const frame = document.createElement("iframe");
+          frame.src = file.data_uri;
+          frame.title = file.name || "PDF preview";
+          body.appendChild(frame);
+        } else {
+          const p = document.createElement("p");
+          p.className = "muted";
+          p.textContent = file.content || ("Binary artifact (" + (file.mime || "unknown") + "). Use Download above.");
+          body.appendChild(p);
+        }
+
+        block.appendChild(body);
+        return block;
+      }
+
+      function renderRun() {
+        const label = document.getElementById("run-label");
+        const idText = document.getElementById("run-id-text");
+        const promptBox = document.getElementById("prompt-box");
+        const outputsBox = document.getElementById("outputs-box");
+        const gradesCard = document.getElementById("grades-card");
+        const gradesBox = document.getElementById("grades-box");
+        const prevCard = document.getElementById("prev-card");
+        const prevBox = document.getElementById("prev-box");
+        const fbInput = document.getElementById("feedback-input");
+
+        if (!runs.length) {
+          label.textContent = "No runs found";
+          idText.textContent = "";
+          promptBox.textContent = "No outputs/ directories were discovered in this workspace.";
+          outputsBox.innerHTML = "";
+          gradesCard.classList.add("hidden");
+          prevCard.classList.add("hidden");
+          fbInput.disabled = true;
+          return;
+        }
+
+        const run = runs[idx];
+        label.textContent = "Run " + (idx + 1) + " / " + runs.length;
+        idText.textContent = " · " + run.id;
+        promptBox.textContent = run.prompt || "(No prompt recorded)";
+
+        outputsBox.innerHTML = "";
+        if (!run.outputs || !run.outputs.length) {
+          const empty = document.createElement("p");
+          empty.className = "muted";
+          empty.textContent = "No output files recorded for this run.";
+          outputsBox.appendChild(empty);
+        } else {
+          run.outputs.forEach(function (f) { outputsBox.appendChild(renderFile(f)); });
+        }
+
+        gradesBox.innerHTML = "";
+        const expectations =
+          (run.grading && (run.grading.expectations || run.grading.assertion_results)) || [];
+        if (expectations.length) {
+          gradesCard.classList.remove("hidden");
+          expectations.forEach(function (item) {
+            const row = document.createElement("div");
+            row.className = "grade-row";
+            const badge = document.createElement("span");
+            badge.className = "badge " + (item.passed ? "pass" : "fail");
+            badge.textContent = item.passed ? "PASS" : "FAIL";
+            const detail = document.createElement("div");
+            const txt = document.createElement("div");
+            txt.textContent = item.text || "";
+            detail.appendChild(txt);
+            if (item.evidence) {
+              const ev = document.createElement("div");
+              ev.className = "grade-evidence";
+              ev.textContent = item.evidence;
+              detail.appendChild(ev);
+            }
+            row.appendChild(badge);
+            row.appendChild(detail);
+            gradesBox.appendChild(row);
+          });
+        } else {
+          gradesCard.classList.add("hidden");
+        }
+
+        prevBox.innerHTML = "";
+        const prevFb = (DATA.previous_feedback || {})[run.id];
+        const prevOut = (DATA.previous_outputs || {})[run.id] || [];
+        if (prevFb || prevOut.length) {
+          prevCard.classList.remove("hidden");
+          if (prevFb) {
+            const p = document.createElement("p");
+            p.textContent = "Previous feedback: " + prevFb;
+            prevBox.appendChild(p);
+          }
+          if (prevOut.length) {
+            const det = document.createElement("details");
+            const sum = document.createElement("summary");
+            sum.textContent = "Show previous outputs (" + prevOut.length + " file(s))";
+            det.appendChild(sum);
+            prevOut.forEach(function (f) { det.appendChild(renderFile(f)); });
+            prevBox.appendChild(det);
+          }
+        } else {
+          prevCard.classList.add("hidden");
+        }
+
+        fbInput.value = feedbackMap[run.id] || "";
+      }
+
+      document.getElementById("feedback-input").addEventListener("input", function (e) {
+        if (!runs.length) return;
+        feedbackMap[runs[idx].id] = e.target.value;
+        saveLocal();
+      });
+
+      document.getElementById("btn-prev").addEventListener("click", function () {
+        if (idx > 0) { idx -= 1; renderRun(); }
+      });
+      document.getElementById("btn-next").addEventListener("click", function () {
+        if (idx < runs.length - 1) { idx += 1; renderRun(); }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+        if (e.key === "ArrowLeft" && idx > 0) { idx -= 1; renderRun(); }
+        if (e.key === "ArrowRight" && idx < runs.length - 1) { idx += 1; renderRun(); }
+      });
+
+      document.getElementById("btn-download").addEventListener("click", function () {
+        const now = new Date().toISOString();
+        const payload = {
+          skill_name: skillName,
+          status: "complete",
+          reviews: runs.map(function (r) {
+            return {
+              run_id: r.id,
+              feedback: (feedbackMap[r.id] || "").trim(),
+              timestamp: now
+            };
+          })
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "feedback.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      if (DATA.benchmark) {
+        const tabBench = document.getElementById("tab-benchmark");
+        const tabOut = document.getElementById("tab-outputs");
+        const viewOut = document.getElementById("view-outputs");
+        const viewBench = document.getElementById("view-benchmark");
+        tabBench.classList.remove("hidden");
+
+        const pre = document.createElement("pre");
+        pre.textContent = JSON.stringify(DATA.benchmark, null, 2);
+        document.getElementById("benchmark-box").appendChild(pre);
+
+        tabOut.addEventListener("click", function () {
+          tabOut.classList.add("active");
+          tabBench.classList.remove("active");
+          viewOut.classList.remove("hidden");
+          viewBench.classList.add("hidden");
+        });
+        tabBench.addEventListener("click", function () {
+          tabBench.classList.add("active");
+          tabOut.classList.remove("active");
+          viewBench.classList.remove("hidden");
+          viewOut.classList.add("hidden");
+        });
+      }
+
+      renderRun();
+    })();
+  </script>
+</body>
+</html>

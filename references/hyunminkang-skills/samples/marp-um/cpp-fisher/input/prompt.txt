@@ -1,0 +1,1 @@
+Convert the attached lecture into marp-um slides, update the C++ to modern C++17, and run every snippet.

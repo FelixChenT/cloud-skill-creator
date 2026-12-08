@@ -1,0 +1,27 @@
+# Example course profile for a University of Michigan course (fields:
+# references/profile.md). The course details are placeholders: replace them
+# with your own, and delete the fields you do not need.
+course: DEPT 000
+title: Course title
+instructor: Instructor name
+footer: "DEPT 000: Course title"
+title_order: course-first   # the course line is the big line on a new deck's title slide
+theme: umich
+audience: >
+  First-year graduate students who know R and some Python and have taken a
+  first course in statistical inference.
+minutes: 80
+languages: [r, py]
+side_by_side: true
+output: console
+notation:
+  - "covariance matrix: V"
+  - "parameters stay symbolic in definitions (n, p); write 'n = 40' only beside computed numbers"
+callouts: [note, ask, answer, pitfall]
+avoid_terms:
+  - previous term codes (e.g. a term label like XX99)
+  - internal file names
+rules:
+  - "R and Python side by side on the same example; where their random number generators differ, say so"
+  - "show existing library functions; no custom classes or helpers the lecture did not introduce"
+  - "never quote wall-clock timings as exact seconds; compare costs by growth (n log n vs n^2)"

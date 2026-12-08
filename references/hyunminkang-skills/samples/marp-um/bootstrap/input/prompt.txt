@@ -1,0 +1,1 @@
+Use marp-um to make a 20-minute lecture on the bootstrap for first-year PhD biostatistics students, with R code.

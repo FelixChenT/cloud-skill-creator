@@ -1,0 +1,66 @@
+/*
+ * marp-um tier-3 viewer: the page engine.py writes when node is missing.
+ * Inlined into the page (and kept in its "Save rendered copy" file).
+ * Slides fill the window on black, like marp-cli's bespoke viewer; the
+ * controls are a toolbar that fades after a few idle seconds and comes back
+ * on mouse movement or keyboard focus.
+ */
+html, body { height: 100%; margin: 0; }
+body { background: #000; overflow: hidden; }
+
+/* One slide at a time, scaled to fit the window (the SVG keeps its ratio). */
+#mu-deck { position: absolute; inset: 0; }
+#mu-deck svg[data-marpit-svg] { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+#mu-deck svg[data-marpit-svg].mu-active { display: block; }
+
+/* Overview: every slide in a grid; click or Enter opens one. */
+body.mu-overview { overflow: auto; background: #161616; }
+body.mu-overview #mu-deck { position: static; }
+body.mu-overview #mu-deck > div {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 32px; padding: 24px 24px 112px;
+}
+body.mu-overview #mu-deck svg[data-marpit-svg] {
+  display: block; position: static; width: 100%; height: auto; cursor: pointer;
+  outline: 3px solid transparent; outline-offset: 4px;
+}
+body.mu-overview #mu-deck svg[data-marpit-svg] * { pointer-events: none; }
+body.mu-overview #mu-deck svg.mu-active { outline-color: #8fa3b8; }
+body.mu-overview #mu-deck svg[data-marpit-svg]:focus-visible { outline-color: #ffcb05; }
+
+/* Controls: opaque, with literal colors, so a static checker can pair them. */
+.mu-toolbar {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 10;
+  display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px;
+  background: #1c1c1c; color: #ffffff;
+  font: 16px/1.2 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  transition: opacity 0.2s linear;
+}
+body.mu-idle .mu-toolbar:not(:focus-within) { opacity: 0; pointer-events: none; }
+.mu-toolbar button {
+  min-width: 44px; min-height: 44px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px; background: #1c1c1c; color: #ffffff; font: inherit; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.mu-toolbar button:hover { background: #404040; }
+.mu-toolbar button:focus-visible { outline: 3px solid #ffcb05; outline-offset: 2px; }
+.mu-toolbar button:disabled { opacity: 0.4; cursor: default; }
+.mu-toolbar button[aria-pressed="true"] { background: #535353; }
+.mu-counter { min-width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Shown while the slides render. */
+#mu-status {
+  position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px; background: #000000; color: #ffffff;
+  font: 20px/1.4 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+#mu-status[hidden] { display: none; }
+#mu-status p { margin: 0; max-width: 40em; padding: 0 16px; text-align: center; }
+#mu-status.mu-error p { color: #ffb4a8; background: #000000; }
+.mu-bar { width: 240px; height: 6px; border-radius: 3px; overflow: hidden; background: #3a3a3a; }
+.mu-bar span { display: block; width: 40%; height: 100%; background: #ffcb05; animation: mu-progress 1.2s ease-in-out infinite; }
+#mu-status.mu-error .mu-bar { display: none; }
+@keyframes mu-progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .mu-bar span { animation: none; width: 100%; } }
+
+@media print { .mu-toolbar, #mu-status { display: none; } }

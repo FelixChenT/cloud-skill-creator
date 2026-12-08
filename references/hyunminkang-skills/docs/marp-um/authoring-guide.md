@@ -1,0 +1,1 @@
+--8<-- "skills/marp-um/references/authoring-guide.md"

@@ -1,0 +1,76 @@
+/*
+ * marp-um review page (make_review.py): slides in a column, each with its
+ * heading above and its comment box beside it (below it on narrow windows).
+ * The slides stay inside Marp's own container (div#:$p) so the theme's
+ * selectors still match; this file only lays that container out as a grid.
+ * Every text/background pair here reads at 4.5:1 or more.
+ */
+html { background: #f3f4f6; }
+body {
+  margin: 0; color: #1c1917; background: #f3f4f6;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+a { color: #0b4f8a; }
+:focus-visible { outline: 3px solid #0b4f8a; outline-offset: 2px; }
+
+.mu-skip { position: absolute; left: 8px; top: -48px; padding: 8px 12px; background: #ffffff; z-index: 5; }
+.mu-skip:focus { top: 8px; }
+
+.mu-head { max-width: 1400px; margin: 0 auto; padding: 24px 24px 8px; }
+.mu-head h1 { margin: 0 0 4px; font-size: 1.6em; color: #00274c; }
+.mu-meta { color: #4b5563; margin: 4px 0; }
+.mu-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0; }
+.mu-actions p { margin: 0; }
+button {
+  min-height: 44px; padding: 0 16px; border: 1px solid #00274c; border-radius: 8px;
+  background: #ffffff; color: #00274c; font: inherit; font-weight: 600; cursor: pointer;
+}
+#mu-copy { background: #00274c; color: #ffffff; }
+button:hover { background: #e6eef7; }
+#mu-copy:hover { background: #0b3d6e; }
+
+label { display: block; font-weight: 600; margin: 8px 0 4px; }
+textarea {
+  box-sizing: border-box; width: 100%; padding: 8px; border: 1px solid #6b7280; border-radius: 6px;
+  font: inherit; color: #1c1917; background: #ffffff; resize: vertical;
+}
+#mu-fallback textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+
+.mu-checks {
+  margin: 12px 0; padding: 4px 16px 8px; border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff;
+}
+.mu-checks h2 { font-size: 1.15em; margin: 10px 0 4px; }
+.mu-checks p { margin: 8px 0 4px; }
+.mu-checks ul { margin: 0 0 4px; padding-left: 1.4em; }
+
+/* The slides: Marp's container as a two-column grid. */
+#mu-slides:focus { outline: none; }
+main#mu-slides > div {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 8px 24px;
+  align-items: start; max-width: 1400px; margin: 0 auto; padding: 0 24px 64px;
+}
+main#mu-slides > div > svg[data-marpit-svg] {
+  display: block; width: 100%; height: auto; grid-column: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); outline: 4px solid transparent; outline-offset: 2px;
+}
+main#mu-slides > div > svg.mu-overflow { outline-color: #b42318; }
+.mu-slide-head { grid-column: 1 / -1; margin: 28px 0 0; font-size: 1.2em; color: #00274c; }
+.mu-slide-head:focus { outline: none; }
+.mu-slide-head:focus-visible { outline: 3px solid #0b4f8a; }
+.mu-note { grid-column: 2; }
+.mu-note label { margin-top: 0; }
+
+.mu-flags { list-style: none; margin: 0; padding: 0; }
+.mu-flag { margin: 0 0 6px; padding: 4px 10px; border-radius: 6px; font-weight: 600; }
+.mu-flag-overflow, .mu-flag-math { background: #fde8e6; color: #8a1c0f; }
+.mu-flag-unverified, .mu-flag-wrap { background: #fff4d6; color: #5c4300; }
+.mu-flag-retyped { background: #e6eef7; color: #00274c; }
+
+#mu-rendering { max-width: 1400px; margin: 24px auto; padding: 0 24px; font-size: 1.2em; }
+#mu-rendering.mu-error p { color: #8a1c0f; }
+
+@media (max-width: 800px) {
+  main#mu-slides > div { grid-template-columns: minmax(0, 1fr); padding: 0 12px 48px; }
+  .mu-note { grid-column: 1; }
+  .mu-head { padding: 16px 12px 8px; }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "marp-um-bundles",
+  "private": true,
+  "description": "Dev-time inputs for the marp-um engine bundle (built by tools/build_marp_bundles.py; not shipped).",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@marp-team/marp-core": "4.4.0"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "4.5.1",
+    "esbuild": "0.25.12"
+  },
+  "overrides": {
+    "@marp-team/marp-core": "4.4.0"
+  }
+}

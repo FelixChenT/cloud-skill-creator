@@ -1,0 +1,18 @@
+# Course profile for marp-um (fields and defaults: references/profile.md).
+# Every field is optional; delete the ones you do not need.
+course: ""            # e.g. BIOSTAT 602
+title: ""             # course title
+instructor: ""        # name on the title slide
+footer: ""            # default: "<course>: <title>"
+title_order: title-first   # title slide: title-first (# lecture, ## course) | course-first
+theme: umich          # umich | classic | chalk | a theme made with make_theme.py
+audience: ""          # level and background, one or two sentences
+minutes: 50           # lecture length
+slide_count:          # target slides (overrides minutes)
+languages: []         # code fence labels in order: [r], [r, py], [cpp, bash]
+side_by_side: false   # with several languages: the same example in each
+output: console       # prompts > / >>> with output below each call
+notation: []          # fixed symbols and spellings, one per line
+callouts: [note, ask, answer, pitfall]   # instructor callouts written by default
+avoid_terms: []       # words that must appear nowhere (prior terms, internal file names)
+rules: []             # extra course rules, one line each

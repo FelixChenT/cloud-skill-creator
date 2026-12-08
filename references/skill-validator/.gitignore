@@ -1,0 +1,14 @@
+# JetBrains IDE files
+.idea/
+
+# Binary
+skill-validator
+
+# Test reports
+coverage.out
+
+# LLM-as-judge scores
+.score_cache/
+
+# GoReleaser snapshot output
+dist/

@@ -1,0 +1,7 @@
+{
+  "name": "katex-stub",
+  "version": "0.0.0-stub",
+  "description": "Stands in for KaTeX in the marp-um engine bundle: marp-um renders math with MathJax only.",
+  "main": "index.js",
+  "license": "Apache-2.0"
+}
