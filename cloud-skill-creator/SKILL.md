@@ -1,6 +1,7 @@
 ---
 name: cloud-skill-creator
 description: Create, update, audit, validate, and package Agent Skills built for constrained, offline, server-less cloud or shared sandbox environments. Use when the user asks to "create a skill", "build a cloud skill", "turn this workflow into a skill", "adapt a local skill for a restricted sandbox", "fix a skill upload error", "package a skill zip", or write and improve a SKILL.md with offline scripts and templates. Do NOT use for one-off prompts or skills that intentionally require local servers, persistent ports, or live external API daemons.
+license: MIT
 ---
 
 # Cloud Skill Creator
